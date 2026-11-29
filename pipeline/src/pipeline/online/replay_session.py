@@ -13,6 +13,7 @@ from typing import Any, Callable
 
 import numpy as np
 
+from pipeline.channels import pick_samples, resolve_channel_names
 from pipeline.epochs import is_activity_onset
 from pipeline.online.avatar import AvatarConfig, AvatarController
 from pipeline.online.emg_reject import EMGRejector, EmgRejectConfig
@@ -26,6 +27,8 @@ from pipeline.online.types import OnlineTrialLog
 from pipeline.online.windows import WindowManager
 from pipeline.adapters.simulator.dump import dump_markers, dump_stream
 from pipeline.config import default_simulator_project
+from pipeline.params import ModelParams
+from pipeline.spatial import apply_spatial
 
 _HANDS = frozenset({"left", "right"})
 Dumper = Callable[..., dict[str, Any]]
@@ -102,11 +105,19 @@ class ReplayOnlineSession:
         rate = float(stream_bundle.get("sample_rate_hz") or self.model.sample_rate_hz)
         if samples.ndim != 2 or samples.shape[0] < 16:
             raise RuntimeError("Replay stream has no EEG samples")
+        source_channels = [str(name) for name in stream_bundle.get("channels") or []]
+        wanted = [str(name) for name in (self.model.meta or {}).get("channels") or []]
+        channel_labels = list(source_channels)
+        if wanted and source_channels:
+            selected = resolve_channel_names(source_channels, wanted)
+            samples = pick_samples(samples, source_channels, selected)
+            channel_labels = selected
         if samples.shape[1] != self.model.channel_count:
             raise ValueError(
                 f"Replay has {samples.shape[1]} channels, model expects "
                 f"{self.model.channel_count}"
             )
+        spatial_name = str((self.model.meta or {}).get("spatial") or "none").strip().lower()
         markers = [
             {
                 "onset": float(item.get("onset") or 0.0),
@@ -136,6 +147,15 @@ class ReplayOnlineSession:
         try:
             for start in range(0, samples.shape[0], chunk):
                 block = samples[start : start + chunk]
+                if spatial_name not in {"", "none"}:
+                    block, channel_labels = apply_spatial(
+                        block, channel_labels, spatial_name, ModelParams()
+                    )
+                    if block.shape[1] != self.model.channel_count:
+                        raise ValueError(
+                            f"Spatial {spatial_name!r} left {block.shape[1]} channels, "
+                            f"model expects {self.model.channel_count}"
+                        )
                 times = [(start + offset) / rate for offset in range(block.shape[0])]
                 stream.push_eeg(block, times)
                 # Quiet EMG so the rejector stays open on dataset replay.
