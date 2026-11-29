@@ -133,7 +133,7 @@ def test_load_offline_modes_config(tmp_path: Path) -> None:
                     },
                     {
                         "name": "b",
-                        "dataset": "liu2024_stroke",
+                        "dataset": "shuqfa2024",
                         "classifiers": "logistic_regression",
                     },
                 ]

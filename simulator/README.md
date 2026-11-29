@@ -63,12 +63,6 @@ cp "$(brew --prefix lsl)"/lib/liblsl*.dylib "$PYTHON_SITE/pylsl/lib/"
 
 ## Supported datasets
 
-### Liu et al. 2024 (grasp motor imagery, stroke)
-
-- **Dataset**: 50 patients, 40 left/right trials, 500 Hz.
-- **Usage**: `--dataset liu2024_stroke`, `--subject 1` or `--subject sub-01`.
-- See [`docs/liu2024-stroke-mi.md`](docs/liu2024-stroke-mi.md).
-
 ### Shuqfa et al. 2024 (PhysioNet EEG Motor Movement/Imagery)
 
 - **Dataset**: the cleaned PhysioNet eegmmidb: 103 subjects, 12 task runs, 64 channels, 160 Hz. One CSV per run.
@@ -139,9 +133,6 @@ uv run simopenbci --no-dialog
 # Cleaned PhysioNet (Shuqfa 2024), unilateral imagery record
 uv run simopenbci --dataset shuqfa2024 --subject S001 --run 2 --no-dialog
 
-# Specific subject / run
-uv run simopenbci --dataset liu2024_stroke --subject sub-01 --no-dialog
-
 # List subjects
 uv run simopenbci --dataset shuqfa2024 --list-subjects
 
@@ -202,16 +193,13 @@ simulator/
 ├── dataset_loaders/           # Extensible loaders
 │   ├── base.py
 │   ├── parsing.py             # Shared CSV/TXT parsing
-│   ├── liu2024_stroke_mi.py
 │   ├── shuqfa2024.py
 │   ├── edf.py
 │   └── generic_csv.py
 ├── data/                      # Local datasets (gitignored): data/<id>/
-│   ├── liu2024_stroke/
 │   └── shuqfa2024/
 ├── docs/                      # Guides (datasets, multi-subject)
 │   ├── README.md
-│   ├── liu2024-stroke-mi.md
 │   ├── shuqfa2024.md
 │   └── multi-subject.md
 ├── tests/                     # pytest + fixtures

@@ -182,11 +182,11 @@ def test_list_subjects_uses_the_injected_catalog(tmp_path: Path) -> None:
     service = PipelineService(
         tmp_path,
         subject_lister=lambda dataset: (
-            [{"id": "sub-01", "label": "sub-01"}] if dataset == "liu2024_stroke" else []
+            [{"id": "S001", "label": "S001"}] if dataset == "shuqfa2024" else []
         ),
     )
-    assert service.list_subjects("liu2024_stroke")["subjects"] == [
-        {"id": "sub-01", "label": "sub-01"}
+    assert service.list_subjects("shuqfa2024")["subjects"] == [
+        {"id": "S001", "label": "S001"}
     ]
     assert service.list_subjects("recorded_session")["subjects"] == []
 
@@ -366,11 +366,11 @@ def test_pre_model_start_is_its_own_source(tmp_path: Path) -> None:
     try:
         started = _post(
             base + "/v1/pre-model/start",
-            {"dataset": "liu2024_stroke", "subject": "sub-05"},
+            {"dataset": "shuqfa2024", "subject": "S005"},
         )
         assert started["source"] == "pre_model"
-        assert "--dataset" in seen[0] and "liu2024_stroke" in seen[0]
-        assert "--subject" in seen[0] and "sub-05" in seen[0]
+        assert "--dataset" in seen[0] and "shuqfa2024" in seen[0]
+        assert "--subject" in seen[0] and "S005" in seen[0]
         status = json.loads(urllib.request.urlopen(base + "/v1/status").read())
         assert status["online"]["source"] == "pre_model"
         stopped = _post(base + "/v1/pre-model/stop", {})
@@ -530,7 +530,7 @@ def test_online_simulated_windows_from_the_dataset_marker(tmp_path: Path) -> Non
     service = PipelineService(tmp_path, clock=lambda: 0.0)
     with service._lock:
         service._online._online_source = "simulator"
-        service._online._online_dataset = "liu2024_stroke"
+        service._online._online_dataset = "shuqfa2024"
 
     class _Markers:
         def pull_chunk(self, timeout: float = 0.0, max_samples: int = 64) -> SampleChunk:

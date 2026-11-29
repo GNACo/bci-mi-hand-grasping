@@ -14,8 +14,8 @@ def register_batch_commands(sub: argparse._SubParsersAction) -> None:
     )
     batch_p.add_argument(
         "--datasets",
-        default="shuqfa2024,liu2024_stroke",
-        help="Comma-separated dataset ids (default: both)",
+        default="shuqfa2024",
+        help="Comma-separated dataset ids (default: shuqfa2024)",
     )
     batch_p.add_argument(
         "--classifiers",
@@ -58,6 +58,14 @@ def register_batch_commands(sub: argparse._SubParsersAction) -> None:
         help="Train the nested comparison. Without this flag a nested batch only estimates the fits",
     )
     batch_p.add_argument(
+        "--channels",
+        default="",
+        help=(
+            "Comma-separated EEG names to keep, or preset 'proposal' "
+            "(FC3,FC4,C3,Cz,C4,CP3,CP4,Fz). Empty keeps the full montage."
+        ),
+    )
+    batch_p.add_argument(
         "--output",
         default=None,
         help="JSON path (default: batch-results/<timestamp>.json)",
@@ -67,7 +75,7 @@ def register_batch_commands(sub: argparse._SubParsersAction) -> None:
         "paper-csp",
         help="Score MDM and TWFB after every spatial method, both alignments, and CSP",
     )
-    paper_p.add_argument("--datasets", default="shuqfa2024,liu2024_stroke")
+    paper_p.add_argument("--datasets", default="shuqfa2024")
     paper_p.add_argument("--models", default="mdm,twfb_dgfmdr")
     paper_p.add_argument(
         "--spatial",

@@ -53,11 +53,13 @@ def run_batch(
     params: ModelParams | None = None,
     on_result: Callable[[dict[str, Any]], None] | None = None,
     output: Path | None = None,
+    channels: Sequence[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Load each dataset once and score every spatial and alignment variant.
 
     When ``output`` is set, each finished job replaces the file. A later run
     with the same path skips jobs that already succeeded and retries failures.
+    ``channels`` selects a named montage subset; None keeps the full cap.
     """
     chosen = [str(dataset).strip() for dataset in datasets if str(dataset).strip()]
     if not chosen:
@@ -70,6 +72,7 @@ def run_batch(
     snapshot = load_snapshot(output)
     prior = float(snapshot.get("elapsed_seconds") or 0)
     started = time.perf_counter()
+    channel_pick = [str(name) for name in channels] if channels else None
     for dataset in chosen:
         if dataset_done(dataset, spatials, alignments, jobs, snapshot["results"]):
             continue
@@ -85,6 +88,7 @@ def run_batch(
                 alignment="none",
                 params=params,
                 workers=pool,
+                channels=channel_pick,
             )
             load_seconds = round(time.perf_counter() - loaded, 3)
             release_ram()

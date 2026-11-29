@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
@@ -11,6 +12,7 @@ import numpy as np
 
 from pipeline.adapters.simulator.catalog import query_simulator_trials
 from pipeline.alignment import align_trials
+from pipeline.channels import pick_samples, resolve_channel_names
 from pipeline.classify import SubjectTrials
 from pipeline.epochs import ACTIVITY_SECONDS, is_activity_onset
 from pipeline.params import ModelParams
@@ -43,6 +45,10 @@ def imagery_trials(
     )
     source_channels = [str(name) for name in bundle.get("channels") or []]
     rate = float(bundle.get("sample_rate_hz") or sample_rate_hz)
+    if source_channels and channels:
+        selected = resolve_channel_names(source_channels, channels)
+    else:
+        selected = list(channels) if channels else list(source_channels)
     prepared: list[np.ndarray] = []
     labels: list[str] = []
     for trial in bundle.get("trials") or []:
@@ -53,11 +59,15 @@ def imagery_trials(
         if not is_activity_onset(dataset, kind, label):
             continue
         array = np.asarray(trial.get("samples"), dtype=np.float64)
+        if source_channels and selected != list(source_channels):
+            array = pick_samples(array, source_channels, selected)
         filtered = apply_notch_then_bandpass(array, rate, spec)
-        names = source_channels or channels
+        names = list(selected)
         if spatial != "none":
             filtered, names = apply_spatial(filtered, names, spatial, params)
-        if names != channels:
+        expected = [str(name).upper() for name in channels]
+        got = [str(name).upper() for name in names]
+        if spatial == "none" and got != expected:
             raise ValueError("Trial channels do not match the preview")
         prepared.append(filtered.T)
         labels.append(label)
@@ -131,11 +141,13 @@ class CohortService:
         alignment: str = "none",
         params: ModelParams | None = None,
         workers: int = 1,
+        channels: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         """Filtered imagery trials for every participant.
 
         The pre-model request still draws one person for its charts. This load
         is the shared cohort a batch scores with every classifier.
+        ``channels`` selects a subset by name (case-insensitive); None keeps all.
         """
         tuned = params or ModelParams()
         listed = list(self._subjects_for(dataset)["subjects"])
@@ -151,6 +163,11 @@ class CohortService:
             spatial=spatial,
             params=tuned,
         )
+        source = list(prepared["current_channels"])
+        if channels:
+            selected = resolve_channel_names(source, channels)
+        else:
+            selected = source
         alignment_name = (alignment or "none").strip().lower()
         groups = self.cohort(
             dataset=dataset,
@@ -158,7 +175,7 @@ class CohortService:
             sample_rate_hz=prepared["rate"],
             spec=prepared["spec"],
             spatial=prepared["spatial_name"],
-            channels=prepared["current_channels"],
+            channels=selected,
             only_subject=None,
             params=tuned,
             workers=workers,
@@ -171,7 +188,7 @@ class CohortService:
             "dataset": dataset,
             "groups": groups,
             "rate": prepared["rate"],
-            "channels": prepared["current_channels"],
+            "channels": selected,
             "spatial": prepared["spatial_name"],
             "alignment": alignment_name,
             "participants": len(groups),
@@ -217,7 +234,7 @@ class CohortService:
                     if "imagery trial" not in str(exc):
                         raise
                     return None
-                session_id = {"shuqfa2024": "02", "liu2024_stroke": "imagery"}.get(dataset, "")
+                session_id = {"shuqfa2024": "02"}.get(dataset, "")
                 subject_name = subject_id or "participant"
                 trial_ids = tuple(
                     f"{dataset}:{subject_name}:{session_id}:{index}" for index in range(len(labels))

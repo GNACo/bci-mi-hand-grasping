@@ -21,7 +21,6 @@ def test_list_datasets(capsys) -> None:
     datasets = json.loads(capsys.readouterr().out)
     assert [item["id"] for item in datasets] == [
         "recorded_session",
-        "liu2024_stroke",
         "shuqfa2024",
     ]
 

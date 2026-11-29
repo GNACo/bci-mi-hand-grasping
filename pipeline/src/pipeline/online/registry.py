@@ -194,6 +194,8 @@ class OnlineModelRegistry:
                 ),
                 "session_dir": spec.session_dir or "",
                 "alignment": spec.alignment,
+                "spatial": spec.spatial,
+                "channels": list(spec.channels or ()),
                 "features": spec.features,
                 "classifiers": list(spec.resolved_classifiers()),
                 "control_classifier": model.control_name,
@@ -276,6 +278,9 @@ def export_offline_modes(
             cross_subject=spec.cross_subject,
             hold_out_online_subject=spec.hold_out_online_subject,
             workers=workers,
+            channels=spec.channels,
+            spatial=spec.spatial,
+            alignment=spec.alignment,
         )
         entry = store.register(model, spec, replace=replace)
         exported.append(entry)

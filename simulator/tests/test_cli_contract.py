@@ -26,8 +26,8 @@ def test_list_datasets_stdout_is_json_array() -> None:
     assert isinstance(payload, list)
     ids = {item["id"] for item in payload}
     assert "shuqfa2024" in ids
-    assert "liu2024_stroke" in ids
     assert "recorded_session" in ids
+    assert "liu2024_stroke" not in ids
     for item in payload:
         assert set(item) >= {"id", "label"}
 

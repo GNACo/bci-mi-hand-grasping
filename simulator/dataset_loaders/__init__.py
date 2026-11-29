@@ -6,14 +6,12 @@ from pathlib import Path
 from typing import Any, Type
 
 from .base import BaseDatasetLoader, DatasetMetadata, SubjectRunInfo
-from .liu2024_stroke_mi import Liu2024StrokeMILoader
 from .recorded_session import RecordedSessionLoader
 from .shuqfa2024 import Shuqfa2024Loader
 
 # Loaders disponibles (orden: más específico primero para auto-detección)
 LOADERS: list[Type[BaseDatasetLoader]] = [
     RecordedSessionLoader,
-    Liu2024StrokeMILoader,
     Shuqfa2024Loader,
 ]
 
@@ -67,7 +65,7 @@ def get_loader_for_path(file_path: str | Path, **overrides: Any) -> BaseDatasetL
 
 
 def get_loader_by_id(loader_id: str, **overrides: Any) -> BaseDatasetLoader | None:
-    """Obtiene una instancia del loader por id ('shuqfa2024', 'liu2024_stroke')."""
+    """Obtiene una instancia del loader por id ('shuqfa2024')."""
     if get_loader_class_by_id(loader_id) is None:
         return None
     return create_loader(dataset_id=loader_id, **overrides)

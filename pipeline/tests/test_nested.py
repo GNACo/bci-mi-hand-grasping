@@ -65,11 +65,11 @@ def test_each_participant_is_an_outer_test_once() -> None:
 
 
 def test_nested_reuses_the_manifest_for_every_pipeline() -> None:
-    groups = _people("liu2024_stroke")
+    groups = _people("shuqfa2024")
     params = ModelParams(folds=4, inner_folds=2, search_budget=1)
     manifest = build_manifest(
         groups,
-        dataset_id="liu2024_stroke",
+        dataset_id="shuqfa2024",
         outer="group",
         outer_folds=4,
         inner_folds=2,
@@ -100,7 +100,7 @@ def test_nested_reuses_the_manifest_for_every_pipeline() -> None:
     subjects = {row["subject_id"] for row in first.report["subjects"]}
     assert subjects == {"S001", "S002", "S003", "S004"}
     datasets = {row["dataset_id"] for row in first.report["predictions"]}
-    assert datasets == {"liu2024_stroke"}
+    assert datasets == {"shuqfa2024"}
     assert first.report["search_seconds"] >= 0
     assert first.report["refit_seconds"] >= 0
 

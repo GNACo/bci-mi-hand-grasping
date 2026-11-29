@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from pipeline.channels import parse_channel_spec
 from pipeline.online.model_types import parse_classifier_names
 from pipeline.preprocess import FilterSpec
 
@@ -29,6 +30,8 @@ class OfflineModeSpec:
     control_classifier: str | None = None
     alignment: str = "euclidean"
     features: str = "csp"
+    spatial: str = "none"
+    channels: tuple[str, ...] | None = None
     cross_subject: bool = True
     hold_out_online_subject: bool = True
     notch_hz: float = 50.0
@@ -128,6 +131,13 @@ def mode_spec_from_dict(raw: dict[str, Any]) -> OfflineModeSpec:
         ),
         alignment=str(raw.get("alignment") or "euclidean"),
         features=str(raw.get("features") or "csp"),
+        spatial=str(raw.get("spatial") or "none"),
+        channels=(
+            tuple(parse_channel_spec(raw.get("channels")) or ())
+            if raw.get("channels") not in (None, "")
+            else None
+        )
+        or None,
         cross_subject=bool(raw.get("cross_subject", True)),
         hold_out_online_subject=bool(raw.get("hold_out_online_subject", True)),
         notch_hz=float(filt.get("notch_hz", raw.get("notch_hz", 50.0))),

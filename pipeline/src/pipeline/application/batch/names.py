@@ -8,7 +8,7 @@ from pipeline.classify import CLASSIFIERS, SCHEMES
 from pipeline.features import METHODS as FEATURE_METHODS
 
 
-DATASETS = ("shuqfa2024", "liu2024_stroke")
+DATASETS = ("shuqfa2024",)
 DEFAULT_FEATURES = ("ts", "tdp", "psd", "csp", "fbcsp")
 DEFAULT_EVALUATIONS = ("nested",)
 ALIGNMENTS = ("none", "euclidean")

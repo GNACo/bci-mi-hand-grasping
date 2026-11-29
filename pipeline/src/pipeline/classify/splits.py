@@ -13,11 +13,9 @@ _SEED = 42
 
 
 def session_for(dataset_id: str) -> str:
-    """Run the loader actually opens. Shuqfa defaults to run 02. Liu has one imagery file."""
+    """Run the loader actually opens. Shuqfa defaults to run 02."""
     if dataset_id == "shuqfa2024":
         return "02"
-    if dataset_id == "liu2024_stroke":
-        return "imagery"
     return ""
 
 

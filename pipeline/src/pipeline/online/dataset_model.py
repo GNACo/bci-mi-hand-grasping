@@ -16,13 +16,16 @@ from typing import Any, Callable, Sequence
 import numpy as np
 
 from pipeline.alignment.euclidean import align_trials
+from pipeline.channels import resolve_channel_names
 from pipeline.epochs import ACTIVITY_SECONDS, is_activity_onset
 from pipeline.online.model import (
     FrozenOnlineModel,
     parse_classifier_names,
     train_frozen_model,
 )
+from pipeline.params import ModelParams
 from pipeline.preprocess import FilterSpec, apply_notch_then_bandpass
+from pipeline.spatial import apply_spatial
 from pipeline.adapters.simulator.catalog import (
     query_simulator_subjects,
     query_simulator_trials,
@@ -52,6 +55,9 @@ def train_frozen_from_dataset(
     workers: int = 4,
     online_subject: str | None = None,
     hold_out_online_subject: bool = True,
+    channels: Sequence[str] | None = None,
+    spatial: str = "none",
+    alignment: str = "euclidean",
 ) -> FrozenOnlineModel:
     """Fit shared CSP + N classifier heads on left/right imagery trials.
 
@@ -96,6 +102,10 @@ def train_frozen_from_dataset(
         targets = [chosen] if chosen is not None else [None]
         verify = chosen
 
+    channel_pick = [str(name) for name in channels] if channels else None
+    spatial_name = (spatial or "none").strip().lower()
+    alignment_name = (alignment or "none").strip().lower()
+
     def load_one(subject_id: str | None) -> tuple[str, list[np.ndarray], list[str], float]:
         bundle = loader(
             dataset=dataset,
@@ -104,12 +114,33 @@ def train_frozen_from_dataset(
             trial_seconds=ACTIVITY_SECONDS,
         )
         rate = float(bundle.get("sample_rate_hz") or 250.0)
+        source_channels = [str(name) for name in bundle.get("channels") or []]
+        selected = (
+            resolve_channel_names(source_channels, channel_pick)
+            if channel_pick and source_channels
+            else list(source_channels)
+        )
         trials, labels = _hand_trials(bundle, dataset=dataset)
-        filtered: list[np.ndarray] = []
+        prepared: list[np.ndarray] = []
         for trial in trials:
-            filtered.append(apply_notch_then_bandpass(trial.T, rate, spec).T)
-        aligned, _weights = align_trials(filtered)
-        return str(subject_id or "participant"), aligned, labels, rate
+            # _hand_trials returns (channels, samples).
+            array = np.asarray(trial, dtype=np.float64)
+            if source_channels and selected and selected != list(source_channels):
+                index = {str(name).upper(): i for i, name in enumerate(source_channels)}
+                rows = [index[str(name).upper()] for name in selected]
+                array = array[rows, :]
+            filtered = apply_notch_then_bandpass(array.T, rate, spec)
+            kept = list(selected or source_channels)
+            if spatial_name != "none":
+                filtered, kept = apply_spatial(
+                    filtered, kept, spatial_name, ModelParams()
+                )
+            prepared.append(filtered.T)
+        if alignment_name == "euclidean":
+            prepared, _weights = align_trials(prepared)
+        elif alignment_name != "none":
+            raise ValueError(f"Unknown alignment {alignment!r}")
+        return str(subject_id or "participant"), prepared, labels, rate
 
     if workers <= 1 or len(targets) <= 1:
         loaded = [load_one(subject_id) for subject_id in targets]
@@ -153,9 +184,11 @@ def train_frozen_from_dataset(
             "held_out_online_subject": held_out,
             "session_dir": session_dir or "",
             "n_hand_trials": len(all_labels),
-            "alignment": "euclidean",
+            "alignment": alignment_name,
+            "spatial": spatial_name,
+            "channels": list(channel_pick) if channel_pick else [],
             "features": "csp",
-            "training_ea": "per_subject",
+            "training_ea": "per_subject" if alignment_name == "euclidean" else "none",
         }
     )
     return FrozenOnlineModel(

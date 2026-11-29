@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from pipeline.adapters.cli.common import csv_list
+from pipeline.channels import parse_channel_spec
 
 
 def cmd_batch(args: argparse.Namespace) -> int:
@@ -23,6 +24,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         output = str(default_recordings_root().parent / "batch-results" / f"{stamp}.json")
     service = PipelineService(default_recordings_root())
+    channel_pick = parse_channel_spec(getattr(args, "channels", "") or None)
 
     def report(row: dict) -> None:
         if row.get("error"):
@@ -85,6 +87,7 @@ def cmd_batch(args: argparse.Namespace) -> int:
             order=args.order,
             on_result=report,
             output=destination,
+            channels=channel_pick,
         )
     except (ValueError, RuntimeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)

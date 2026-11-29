@@ -205,6 +205,7 @@ class PipelineService:
         alignment: str = "none",
         params: ModelParams | None = None,
         workers: int = 1,
+        channels: list[str] | None = None,
     ) -> dict[str, Any]:
         """Filtered imagery trials for every participant."""
         return self._cohort.load_cohort(
@@ -218,6 +219,7 @@ class PipelineService:
             alignment=alignment,
             params=params,
             workers=workers,
+            channels=channels,
         )
 
     def signal(self) -> dict[str, Any]:

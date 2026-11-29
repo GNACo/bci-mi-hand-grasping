@@ -30,12 +30,9 @@ _HANDS = frozenset({"left", "right"})
 def is_activity_onset(dataset: str, kind: str, label: str) -> bool:
     """Whether a dataset marker is the start of motor imagery.
 
-    Liu publishes imagery as ``trial_start`` (marker 2). Shuqfa publishes each
-    task period as ``trial_start`` and rest as ``rest``. A recorded session
-    uses the same ``trial_start`` hand labels it stored.
+    Shuqfa publishes each task period as ``trial_start`` and rest as ``rest``.
+    A recorded session uses the same ``trial_start`` hand labels it stored.
     """
-    if dataset == "liu2024_stroke":
-        return kind == "trial_start"
     if dataset == "shuqfa2024":
         return kind == "trial_start" and label in _SHUQFA_ACTIVITY
     if dataset == "recorded_session":
