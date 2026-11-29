@@ -74,13 +74,15 @@ dataset = ${DATASET@Q}
 top_n = int(${TOP_N@Q})
 
 rows = list(csv.DictReader(comparison.open(encoding="utf-8")))
+# Frozen online packs support CSP + logistic_regression / linear_svm only.
+_online_heads = {"logistic_regression", "linear_svm"}
 rows = [
     r
     for r in rows
     if (r.get("dataset") or "") == dataset
     and not (r.get("error") or "").strip()
-    # Frozen online packs are CSP + linear heads only.
     and (r.get("features") or "").strip().lower() == "csp"
+    and (r.get("classifier") or "").strip().lower() in _online_heads
 ]
 rows.sort(key=lambda r: float(r.get("balanced_accuracy") or 0), reverse=True)
 chosen = rows[:top_n]
