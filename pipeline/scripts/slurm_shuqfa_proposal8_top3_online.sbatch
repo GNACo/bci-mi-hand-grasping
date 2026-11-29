@@ -33,6 +33,15 @@ export OPENBLAS_NUM_THREADS="${OMP_NUM_THREADS}"
 export MKL_NUM_THREADS="${OMP_NUM_THREADS}"
 export NUMEXPR_NUM_THREADS="${OMP_NUM_THREADS}"
 
+if ! command -v uv >/dev/null 2>&1; then
+  echo "==> Installing uv into ~/.local"
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  # shellcheck disable=SC1091
+  source "${HOME}/.local/bin/env" 2>/dev/null || true
+  export PATH="${HOME}/.local/bin:${PATH}"
+fi
+command -v uv >/dev/null 2>&1 || { echo "error: uv still missing after install" >&2; exit 1; }
+
 ONLINE_SUBJECT="${ONLINE_SUBJECT:-S001}"
 DATASET="${DATASET:-shuqfa2024}"
 TOP_N="${TOP_N:-3}"

@@ -33,10 +33,20 @@ ROOT="${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$ROOT"
 mkdir -p batch-results
 
+export PATH="${HOME}/.local/bin:${PATH}"
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1
+
+if ! command -v uv >/dev/null 2>&1; then
+  echo "==> Installing uv into ~/.local"
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  # shellcheck disable=SC1091
+  source "${HOME}/.local/bin/env" 2>/dev/null || true
+  export PATH="${HOME}/.local/bin:${PATH}"
+fi
+command -v uv >/dev/null 2>&1 || { echo "error: uv still missing after install" >&2; exit 1; }
 
 WORKERS="${WORKERS:-${SLURM_CPUS_PER_TASK:-16}}"
 OUT="${OUT:-batch-results/shuqfa-proposal8.json}"
@@ -49,8 +59,10 @@ CLASSIFIERS="lda,slda,logistic_regression,linear_svm,knn,gaussian_nb,decision_tr
 echo "host=$(hostname) job=${SLURM_JOB_ID:-local} cpus=${SLURM_CPUS_PER_TASK:-?} workers=${WORKERS}"
 echo "PHASE1 FULL GRID nested · shuqfa2024 · proposal8 · 650 configs"
 echo "channels=FC3,FC4,C3,Cz,C4,CP3,CP4,Fz out=${OUT}"
+echo "uv=$(command -v uv)"
 
 uv sync --all-groups
+uv sync --project ../simulator --all-groups
 
 uv run pipeline batch \
   --datasets shuqfa2024 \
