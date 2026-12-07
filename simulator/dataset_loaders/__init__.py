@@ -6,12 +6,16 @@ from pathlib import Path
 from typing import Any, Type
 
 from .base import BaseDatasetLoader, DatasetMetadata, SubjectRunInfo
+from .cho2017 import Cho2017Loader
+from .lee2019 import Lee2019MILoader
 from .recorded_session import RecordedSessionLoader
 from .shuqfa2024 import Shuqfa2024Loader
 
 # Loaders disponibles (orden: más específico primero para auto-detección)
 LOADERS: list[Type[BaseDatasetLoader]] = [
     RecordedSessionLoader,
+    Cho2017Loader,
+    Lee2019MILoader,
     Shuqfa2024Loader,
 ]
 
@@ -101,7 +105,8 @@ __all__ = [
     "DatasetMetadata",
     "SubjectRunInfo",
     "RecordedSessionLoader",
-    "Liu2024StrokeMILoader",
+    "Cho2017Loader",
+    "Lee2019MILoader",
     "Shuqfa2024Loader",
     "LOADERS",
     "DATASET_IDS",

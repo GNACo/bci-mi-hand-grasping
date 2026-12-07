@@ -8,6 +8,7 @@ from collections.abc import Callable
 from pipeline.adapters.cli.cmd_batch import cmd_batch, cmd_paper_csp
 from pipeline.adapters.cli.cmd_offline import cmd_offline_export, cmd_offline_list
 from pipeline.adapters.cli.cmd_online import cmd_online_replay, cmd_online_sim
+from pipeline.adapters.cli.cmd_research import cmd_research
 from pipeline.adapters.cli.cmd_session import cmd_record, cmd_serve
 from pipeline.adapters.cli.cmd_stream import cmd_list, cmd_read, cmd_show, cmd_view
 from pipeline.adapters.cli.parser import build_parser
@@ -25,6 +26,7 @@ COMMANDS: dict[str, Callable[[argparse.Namespace], int]] = {
     "online-replay": cmd_online_replay,
     "offline-export": cmd_offline_export,
     "offline-list": cmd_offline_list,
+    "research": cmd_research,
 }
 
 

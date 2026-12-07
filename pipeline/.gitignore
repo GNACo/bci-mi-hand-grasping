@@ -15,5 +15,8 @@ batch-results/
 # Frozen offline→online model registry
 online-models/
 
+# Protocol audits and other generated research outputs
+research_results/
+
 # Virtual environments
 .venv

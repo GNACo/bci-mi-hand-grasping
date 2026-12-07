@@ -50,3 +50,11 @@ yarn-error.log*
 
 # Local EEG datasets: simulator/data/<dataset_id>/
 simulator/data/
+
+# Generated result packs and application exports
+exports/
+epfl_research_export/
+
+# Slurm job logs
+slurm-*.out
+slurm-*.err

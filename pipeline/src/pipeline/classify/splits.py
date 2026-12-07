@@ -16,6 +16,10 @@ def session_for(dataset_id: str) -> str:
     """Run the loader actually opens. Shuqfa defaults to run 02."""
     if dataset_id == "shuqfa2024":
         return "02"
+    if dataset_id == "cho2017":
+        return "0"
+    if dataset_id == "lee2019_mi":
+        return "1"
     return ""
 
 

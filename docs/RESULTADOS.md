@@ -13,6 +13,8 @@ El repositorio es un **BCI de imaginación motora (mano izquierda/derecha)** con
 
 Pipeline con más evidencia: **alineación euclidiana + CSP + logistic regression / linear SVM**.
 
+**Montaje 8 canales (propuesta de maestría):** ver el reporte dedicado [`RESULTADOS_PROPOSAL8.md`](RESULTADOS_PROPOSAL8.md) — nested BA hasta **0.679**, LOSO online S001 hasta **0.929** (no confundir con la media nested).
+
 ---
 
 ## Arquitectura (contexto)

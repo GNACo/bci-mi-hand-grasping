@@ -234,7 +234,11 @@ class CohortService:
                     if "imagery trial" not in str(exc):
                         raise
                     return None
-                session_id = {"shuqfa2024": "02"}.get(dataset, "")
+                session_id = {
+                    "shuqfa2024": "02",
+                    "cho2017": "0",
+                    "lee2019_mi": "1",
+                }.get(dataset, "")
                 subject_name = subject_id or "participant"
                 trial_ids = tuple(
                     f"{dataset}:{subject_name}:{session_id}:{index}" for index in range(len(labels))

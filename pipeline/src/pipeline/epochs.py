@@ -35,6 +35,8 @@ def is_activity_onset(dataset: str, kind: str, label: str) -> bool:
     """
     if dataset == "shuqfa2024":
         return kind == "trial_start" and label in _SHUQFA_ACTIVITY
+    if dataset in {"cho2017", "lee2019_mi"}:
+        return kind == "trial_start" and label in _HANDS
     if dataset == "recorded_session":
         return kind == "trial_start" and label in _HANDS
     return False

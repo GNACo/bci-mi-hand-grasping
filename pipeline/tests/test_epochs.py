@@ -24,5 +24,9 @@ def test_activity_windows_are_two_seconds_every_half_second() -> None:
 def test_each_dataset_names_its_own_activity_onset() -> None:
     assert is_activity_onset("shuqfa2024", "trial_start", "right") is True
     assert is_activity_onset("shuqfa2024", "rest", "rest") is False
+    assert is_activity_onset("cho2017", "trial_start", "left") is True
+    assert is_activity_onset("cho2017", "trial_start", "both_feet") is False
+    assert is_activity_onset("lee2019_mi", "trial_start", "right") is True
+    assert is_activity_onset("lee2019_mi", "rest", "right") is False
     assert is_activity_onset("recorded_session", "trial_start", "left") is True
     assert is_activity_onset("recorded_session", "trial_end", "left") is False

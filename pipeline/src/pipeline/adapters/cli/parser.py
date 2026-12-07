@@ -6,6 +6,7 @@ import argparse
 
 from pipeline.adapters.cli.parser_batch import register_batch_commands
 from pipeline.adapters.cli.parser_online import register_online_commands
+from pipeline.adapters.cli.parser_research import register_research_commands
 from pipeline.adapters.cli.parser_stream import (
     register_record_command,
     register_stream_commands,
@@ -22,4 +23,5 @@ def build_parser() -> argparse.ArgumentParser:
     register_batch_commands(sub)
     register_record_command(sub)
     register_online_commands(sub)
+    register_research_commands(sub)
     return parser
