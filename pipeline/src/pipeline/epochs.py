@@ -10,12 +10,29 @@ WINDOW_SECONDS = 2.0
 STEP_SECONDS = 0.5
 ACTIVITY_SECONDS = 4.0
 
+# Offline MI epoch length per dataset. Shuqfa and Lee match the 4 s activity
+# used by the historical nested grid. Cho2017 follows MOABB's 3 s interval.
+_ACTIVITY_BY_DATASET = {
+    "shuqfa2024": 4.0,
+    "recorded_session": 4.0,
+    "lee2019_mi": 4.0,
+    "cho2017": 3.0,
+}
 
-def activity_windows(onset: float) -> list[tuple[float, float]]:
+
+def activity_seconds(dataset: str | None = None) -> float:
+    """MI epoch length for dump-trials / nested offline scoring."""
+    if not dataset:
+        return ACTIVITY_SECONDS
+    return float(_ACTIVITY_BY_DATASET.get(dataset, ACTIVITY_SECONDS))
+
+
+def activity_windows(onset: float, *, activity: float | None = None) -> list[tuple[float, float]]:
     """Absolute ``(start, end)`` of each window, measured from ``onset``."""
+    length = ACTIVITY_SECONDS if activity is None else float(activity)
     windows: list[tuple[float, float]] = []
     offset = 0.0
-    while offset + WINDOW_SECONDS <= ACTIVITY_SECONDS + 1e-9:
+    while offset + WINDOW_SECONDS <= length + 1e-9:
         start = float(onset) + offset
         windows.append((start, start + WINDOW_SECONDS))
         offset += STEP_SECONDS

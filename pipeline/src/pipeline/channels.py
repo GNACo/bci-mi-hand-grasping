@@ -6,20 +6,18 @@ from collections.abc import Sequence
 
 import numpy as np
 
+from pipeline.research.montages import M3, M8F, M8P, M16, M32
+
 # Master's proposal Table 4 — Cyton-compatible sensorimotor 8-ch montage.
-PROPOSAL_CHANNELS: tuple[str, ...] = (
-    "FC3",
-    "FC4",
-    "C3",
-    "Cz",
-    "C4",
-    "CP3",
-    "CP4",
-    "Fz",
-)
+PROPOSAL_CHANNELS: tuple[str, ...] = M8F
 
 PRESETS: dict[str, tuple[str, ...]] = {
     "proposal": PROPOSAL_CHANNELS,
+    "m3": M3,
+    "m8f": M8F,
+    "m8p": M8P,
+    "m16": M16,
+    "m32": M32,
 }
 
 

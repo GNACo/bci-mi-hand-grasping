@@ -137,6 +137,19 @@ def query_simulator_trials(
     """Read every marker window from the dataset. The caller keeps the imagery ones."""
     if not dataset:
         raise ValueError("dataset is required")
+    # Cho/Lee publish load_trials(); avoid multi-hundred-MB JSON dumps.
+    try:
+        from pipeline.adapters.simulator.direct_trials import load_trials_direct
+
+        return load_trials_direct(
+            simulator_project,
+            dataset=dataset,
+            subject=subject,
+            session_dir=session_dir,
+            trial_seconds=trial_seconds,
+        )
+    except Exception:
+        pass
     command = [
         "uv",
         "run",

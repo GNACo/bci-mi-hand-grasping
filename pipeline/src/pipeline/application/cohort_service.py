@@ -14,7 +14,7 @@ from pipeline.adapters.simulator.catalog import query_simulator_trials
 from pipeline.alignment import align_trials
 from pipeline.channels import pick_samples, resolve_channel_names
 from pipeline.classify import SubjectTrials
-from pipeline.epochs import ACTIVITY_SECONDS, is_activity_onset
+from pipeline.epochs import activity_seconds, is_activity_onset
 from pipeline.params import ModelParams
 from pipeline.preprocess import FilterSpec, apply_notch_then_bandpass
 from pipeline.spatial import apply_spatial
@@ -41,7 +41,7 @@ def imagery_trials(
         dataset=dataset,
         subject=subject,
         session_dir=session_dir,
-        trial_seconds=ACTIVITY_SECONDS,
+        trial_seconds=activity_seconds(dataset),
     )
     source_channels = [str(name) for name in bundle.get("channels") or []]
     rate = float(bundle.get("sample_rate_hz") or sample_rate_hz)
@@ -257,7 +257,7 @@ class CohortService:
                     dataset=dataset,
                     subject=subject_id,
                     session_dir=session_dir,
-                    trial_seconds=ACTIVITY_SECONDS,
+                    trial_seconds=activity_seconds(dataset),
                 )
 
         if workers <= 1 or len(targets) <= 1:

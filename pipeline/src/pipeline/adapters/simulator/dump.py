@@ -74,12 +74,14 @@ def dump_markers(
     subject: str | None,
     session_dir: str | None,
 ) -> dict[str, Any]:
+    from pipeline.epochs import activity_seconds
+
     data = _run_dump(
         project,
         dataset=dataset,
         subject=subject,
         session_dir=session_dir,
-        extra=["--dump-trials", "--trial-seconds", "4"],
+        extra=["--dump-trials", "--trial-seconds", str(activity_seconds(dataset))],
         failure="dump-trials failed",
     )
     if not isinstance(data, dict):

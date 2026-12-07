@@ -47,6 +47,9 @@ def dump_trials(loader: BaseDatasetLoader, file_path: str, seconds: float) -> in
     if rate <= 0:
         print("Error: dataset sample rate is missing", file=sys.stderr)
         return 1
+    fast = getattr(loader, "load_trials", None)
+    if callable(fast):
+        return _dump_from_load_trials(loader, file_path, seconds, rate, fast)
     events_from_loader = getattr(loader, "load_events", None)
     events = events_from_loader(file_path) if callable(events_from_loader) else []
     if not events:
@@ -80,6 +83,47 @@ def dump_trials(loader: BaseDatasetLoader, file_path: str, seconds: float) -> in
         )
     # Window slices keep the samples they need. Drop the rest of the recording.
     del rows
+    if not trials:
+        print(f"Error: no complete trial windows in {file_path}", file=sys.stderr)
+        return 1
+    print(
+        json.dumps(
+            {
+                "sample_rate_hz": rate,
+                "channels": list(loader.metadata.channel_names or []),
+                "trials": trials,
+            }
+        )
+    )
+    return 0
+
+
+def _dump_from_load_trials(
+    loader: BaseDatasetLoader,
+    file_path: str,
+    seconds: float,
+    rate: float,
+    load_trials,
+) -> int:
+    """Epoch path for loaders that already cut MI windows (Cho/Lee)."""
+    events_from_loader = getattr(loader, "load_events", None)
+    events = events_from_loader(file_path) if callable(events_from_loader) else []
+    onsets = [float(event.sample_index) / rate for event in events]
+    packed = load_trials(file_path, mi_seconds=float(seconds))
+    trials = []
+    for index, trial in enumerate(packed):
+        samples = trial["samples"]
+        # load_trials stores (channels, time); dump-trials uses (time, channels).
+        rows = samples.T.astype(float).tolist()
+        onset = onsets[index] if index < len(onsets) else float(index)
+        trials.append(
+            {
+                "onset": onset,
+                "kind": "trial_start",
+                "label": str(trial["label"]),
+                "samples": rows,
+            }
+        )
     if not trials:
         print(f"Error: no complete trial windows in {file_path}", file=sys.stderr)
         return 1

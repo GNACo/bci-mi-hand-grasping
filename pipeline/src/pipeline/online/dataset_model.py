@@ -17,7 +17,7 @@ import numpy as np
 
 from pipeline.alignment.euclidean import align_trials
 from pipeline.channels import resolve_channel_names
-from pipeline.epochs import ACTIVITY_SECONDS, is_activity_onset
+from pipeline.epochs import activity_seconds, is_activity_onset
 from pipeline.online.model import (
     FrozenOnlineModel,
     parse_classifier_names,
@@ -111,7 +111,7 @@ def train_frozen_from_dataset(
             dataset=dataset,
             subject=subject_id,
             session_dir=session_dir,
-            trial_seconds=ACTIVITY_SECONDS,
+            trial_seconds=activity_seconds(dataset),
         )
         rate = float(bundle.get("sample_rate_hz") or 250.0)
         source_channels = [str(name) for name in bundle.get("channels") or []]

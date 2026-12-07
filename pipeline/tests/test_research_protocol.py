@@ -15,6 +15,7 @@ from pipeline.research.ea_policies import (
 )
 from pipeline.research.metrics import holm_adjust, subject_balanced_accuracy
 from pipeline.research.montages import LEGACY_M8F_AS_STORED, M8F, canonical
+from pipeline.research.pipelines import PIPELINES, require_runnable, resolve_dataset
 from pipeline.spatial.car import matrix as car_matrix
 
 
@@ -116,3 +117,13 @@ def test_causal_bandpass_is_prefix_invariant() -> None:
 
 def test_legacy_channel_names_match_m8f() -> None:
     assert tuple(canonical(name) for name in LEGACY_M8F_AS_STORED) == M8F
+
+
+def test_comparator_pipelines_map_to_existing_heads() -> None:
+    assert resolve_dataset("CHO_MI") == "cho2017"
+    assert resolve_dataset("LEE_MI") == "lee2019_mi"
+    assert resolve_dataset("PN_FULL") == "shuqfa2024"
+    p01 = require_runnable("P01")
+    assert (p01.features, p01.classifier) == ("csp", "logistic_regression")
+    assert PIPELINES["P08"].runnable is False
+    assert PIPELINES["P09"].runnable is False
