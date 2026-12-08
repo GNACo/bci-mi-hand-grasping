@@ -41,7 +41,8 @@ if [ ! -d "$LEE_ROOT" ]; then
   echo "error: Lee2019 mats not found under ${LEE_ROOT}" >&2
   exit 1
 fi
-N_MATS=$(find "$LEE_ROOT" -maxdepth 1 -name 'sess*_subj*_EEG_MI.mat' | wc -l | tr -d ' ')
+# NEMAR layout: sourcedata/session{1,2}/sNN/sessXX_subjYY_EEG_MI.mat
+N_MATS=$(find "$LEE_ROOT" -type f -name 'sess*_subj*_EEG_MI.mat' | wc -l | tr -d ' ')
 if [ "${N_MATS}" -lt 108 ]; then
   echo "error: expected 108 Lee MI mats, found ${N_MATS}" >&2
   exit 1
